@@ -1,0 +1,52 @@
+# 複製成 config.yaml 後再依現場環境調整（LINE 金鑰請放 .env，切勿寫在此檔）
+
+camera:
+  source: auto                # auto = 自動偵測 USB webcam（跳過 KNEO Pi 內建 vpl_voc）；也可填 0、影片檔路徑或 rtsp://
+  width: 640
+  height: 480
+  process_every_n_frames: 1   # 若板端 CPU 偏忙可調成 2
+  reconnect_delay_sec: 3.0
+
+detector:
+  type: kneron_nef            # 板端用 kneron_nef；PC 離線測試用 cut_onnx
+  input_size: 320             # 必須與匯出 ONNX / 編譯 NEF 時的 imgsz 一致（320 或 416）
+  nef_path: models/pose_730.nef
+  firmware_path: models/kp_firmware.tar
+  pose_model_id: 32769
+  onnx_path: npu/yolov8n_pose_320_cut.onnx
+  conf_threshold: 0.45        # 人物偵測信心度門檻
+  nms_threshold: 0.45         # NMS IoU 門檻
+
+fall_detection:
+  kpt_conf_threshold: 0.35          # 單一關鍵點最低有效信心度
+  fall_angle_deg: 48.0              # 判定倒地的最小軀幹傾角（度）
+  aspect_ratio_thresh: 0.85         # 搭配軀幹傾角的最小寬高比 (w/h)
+  static_aspect_ratio_thresh: 1.25  # 縱向倒地／無明顯肩髖點時的寬高比門檻
+  height_ratio_thresh: 0.65         # 相對站立參考高度的壓縮比例
+  drop_window_sec: 0.8              # 計算垂直驟降的時間窗（秒）
+  drop_delta_norm: 0.16             # 正規化重心下墜幅度門檻
+  fall_confirm_sec: 1.2             # 動態跌倒防抖確認秒數
+  allow_static_fall: true           # 是否允許未見下墜過程的靜態躺地保護
+  static_fall_confirm_sec: 2.0      # 靜態躺地確認秒數
+
+  countdown_sec: 15.0               # 跌倒後求救倒數秒數
+  hand_raise_margin: 0.25           # 手腕需高於肩膀的正規化距離
+  hand_raise_hold_sec: 1.8          # 舉手需持續幾秒才取消求救（1.5~2.0s）
+  stand_angle_deg: 35.0             # 判定自行起身的最大軀幹傾角（度）
+  stand_aspect_ratio: 0.80          # 判定自行起身的最大寬高比
+  stand_recover_sec: 1.5            # 自行起身需持續幾秒才取消求救
+  cancel_banner_sec: 3.0            # 取消後畫面維持綠色安全提示秒數
+  cooldown_sec: 60.0                # 發送 LINE 求救後的冷卻時間（秒）
+
+alert:
+  message: "🚨【緊急跌倒求救通知】\n偵測時間：{time}\n事件狀態：偵測到人員跌倒且持續 {countdown:.0f} 秒未舉手／未起身\n請儘速確認現場人員安全！"
+  save_snapshot: false        # 預設關閉以保護隱私；需本機紀錄時再開啟
+  snapshot_dir: snapshots
+  attach_image: false         # true = 附截圖上傳 imgbb（需設 IMGBB_API_KEY，並注意肖像權）
+  image_expiration_sec: 3600  # 截圖於 imgbb 自動過期刪除秒數（預設 1 小時）
+
+web:
+  host: "0.0.0.0"             # 綁定全部介面，板子 IP 變動時自動生效
+  port: 8080
+  jpeg_quality: 75
+  alarm_audio_path: assets/Alarm10.wav

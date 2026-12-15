@@ -1,0 +1,7 @@
+-r requirements.txt
+# PC-side model export, cutting, verification & testing
+ultralytics>=8.2
+onnx>=1.14
+onnxruntime>=1.17
+pytest>=8.0
+Pillow>=10.0

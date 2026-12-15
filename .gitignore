@@ -1,0 +1,40 @@
+# Secrets & local configs (NEVER commit)
+.env
+.env.*
+!.env.example
+config.yaml
+board_config.yaml
+*.key
+
+# Privacy-sensitive images, calibration sets, snapshots & videos
+calib/
+snapshots/
+runtime/
+camera_test.jpg
+alert_*.jpg
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Model weights & compiled artifacts (large binaries)
+models/*.pt
+models/*.onnx
+models/*.nef
+models/*.tar
+npu/*.onnx
+npu/build/
+npu/out/
+*.nef
+*.bie
+
+# Python & IDE caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.DS_Store
+Thumbs.db

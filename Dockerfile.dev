@@ -1,0 +1,26 @@
+FROM python:3.11-slim
+
+WORKDIR /data
+
+# System libraries needed by OpenCV headless & Pillow
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 libgl1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install CPU-only PyTorch first (much smaller than CUDA wheels)
+RUN pip install --no-cache-dir \
+        torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# Install project dev dependencies (headless OpenCV for containers)
+RUN pip install --no-cache-dir \
+        "numpy>=1.24,<2" \
+        "opencv-python-headless>=4.8,<5" \
+        "requests>=2.31" \
+        "PyYAML>=6.0" \
+        "Pillow>=10.0" \
+        "onnx>=1.14,<1.18" \
+        "onnxruntime>=1.17" \
+        "ultralytics>=8.2,<8.4" \
+        "pytest>=8.0"
+
+CMD ["pytest", "-v"]

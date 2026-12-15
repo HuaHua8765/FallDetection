@@ -1,0 +1,5 @@
+# Board & base runtime dependencies (stay on OpenCV 4.x)
+opencv-python>=4.8,<5
+numpy>=1.24
+requests>=2.31
+PyYAML>=6.0
